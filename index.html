@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#255347">
+  <meta name="description" content="ParcelBoard — 100% local, zero-upload parcel check-in with irreversible label mosaic and zero-PII LINE pickup reminder cards for building front desks.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ParcelBoard">
+  <meta property="og:description" content="Scan parcel barcodes, irreversibly mosaic names & phones on-device, check into shelves, and export zero-PII pickup reminder cards.">
+  <title>ParcelBoard</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./storage.js"></script>
+  <script defer src="./imaging.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
+    <span data-text="errorFallback">Something went wrong. Tap Reload to recover.</span>
+    <button id="btnReloadApp" type="button" data-text="btnReload">Reload</button>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-row">
+          <strong id="appName" data-text="appName">ParcelBoard</strong>
+          <small class="release" dir="ltr"><span id="version">v001</span> · <span class="beta-tag">Beta</span> <span class="author-mark">by TaiOne</span></small>
+        </div>
+        <span class="privacy-pill" data-text="localBadge">100% Local · Zero Upload</span>
+      </div>
+      <div class="top-controls">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="kpi-strip" aria-label="Summary">
+      <button id="kpiPendingBtn" type="button" class="kpi-card">
+        <span class="kpi-num" id="kpiPendingCount">0</span>
+        <span class="kpi-label" data-text="kpiPending">Pending</span>
+      </button>
+      <button id="kpiWarnBtn" type="button" class="kpi-card kpi-warn">
+        <span class="kpi-num" id="kpiWarnCount">0</span>
+        <span class="kpi-label" data-text="kpiWarn">3+ Days</span>
+      </button>
+      <button id="kpiUrgentBtn" type="button" class="kpi-card kpi-urgent">
+        <span class="kpi-num" id="kpiUrgentCount">0</span>
+        <span class="kpi-label" data-text="kpiUrgent">7+ Days</span>
+      </button>
+      <button id="kpiColdBtn" type="button" class="kpi-card kpi-cold">
+        <span class="kpi-num" id="kpiColdCount">0</span>
+        <span class="kpi-label" data-text="kpiCold">Cold Chain</span>
+      </button>
+    </section>
+
+    <nav class="tabbar" aria-label="Navigation">
+      <button id="tabIntake" type="button" class="tab-btn active" data-tab="intake" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-2h4l2 2h4v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        <span data-text="tabIntake">Intake</span>
+      </button>
+      <button id="tabShelf" type="button" class="tab-btn" data-tab="shelf" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18M6 6v12M18 6v12"/></svg>
+        <span data-text="tabShelf">Shelf</span>
+        <span id="shelfBadge" class="tab-badge" hidden>0</span>
+      </button>
+      <button id="tabBoard" type="button" class="tab-btn" data-tab="board" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="9" cy="8" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="9" cy="16" r="1.4"/><path d="M12.5 8h4M12.5 12h4M12.5 16h3"/></svg>
+        <span data-text="tabBoard">Board</span>
+      </button>
+    </nav>
+
+    <main class="views">
+      <!-- INTAKE VIEW -->
+      <section id="viewIntake" class="view-panel active" aria-labelledby="scanTitleHeading">
+        <div class="intake-grid">
+          <div class="card scan-card">
+            <div class="card-head">
+              <h2 id="scanTitleHeading" data-text="scanTitle">1. Snap &amp; Redact Label</h2>
+              <button id="btnLoadDemo" type="button" class="btn-ghost-sm" data-text="btnLoadDemo">Load Demo Data</button>
+            </div>
+
+            <div class="stage-box" id="stageBox">
+              <video id="cameraVideo" playsinline muted autoplay hidden></video>
+              <canvas id="redactCanvas" hidden aria-label="Parcel label redaction canvas"></canvas>
+              <div id="scanGuide" class="scan-guide" hidden aria-hidden="true"><span></span></div>
+              <div id="stagePlaceholder" class="stage-placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v6M10 9v6M12.5 9v6M15.5 9v6M17.5 9v6"/></svg>
+                <p data-text="camPlaceholder">Scan a barcode with your camera, import a label photo, or tap Demo Parcel to try without a camera.</p>
+              </div>
+              <div id="dragRect" class="drag-rect" hidden></div>
+            </div>
+
+            <p id="camStatus" class="status-line" role="status" aria-live="polite"></p>
+
+            <div class="btn-row">
+              <button id="btnStartCam" type="button" class="btn-secondary" data-text="btnStartCam">Open Camera</button>
+              <button id="btnStopCam" type="button" class="btn-secondary" data-text="btnStopCam" hidden>Stop Camera</button>
+              <button id="btnCaptureNow" type="button" class="btn-primary" data-text="btnCaptureNow" hidden>Snap Now</button>
+              <button id="btnTakePhoto" type="button" class="btn-secondary" data-text="btnTakePhoto">Photo / File</button>
+              <input id="photoFileInput" type="file" accept="image/*" capture="environment" hidden>
+              <button id="btnDemoSnap" type="button" class="btn-amber" data-text="btnDemoSnap">Demo Parcel</button>
+            </div>
+
+            <div id="redactBar" class="redact-bar" hidden>
+              <p id="redactStatus" class="redact-status" role="status"></p>
+              <div class="btn-row compact">
+                <button id="btnAutoRedact" type="button" class="btn-primary" data-text="btnAutoRedact">One-Tap Redact Label</button>
+                <button id="btnRetake" type="button" class="btn-secondary" data-text="btnRetake">Retake</button>
+                <button id="btnClearDraft" type="button" class="btn-secondary" data-text="btnClearDraft">Reset Draft</button>
+              </div>
+              <p class="tiny-hint" data-text="redactHint">Drag on the photo to irreversibly pixelate name &amp; phone. Original pixels are destroyed on save.</p>
+            </div>
+          </div>
+
+          <form id="intakeForm" class="card form-card" novalidate>
+            <h2 data-text="formTitle">2. Unit &amp; Shelf Check-In</h2>
+
+            <div class="field">
+              <label for="inputBarcode" data-text="labelBarcode">Tracking Code / Last Digits</label>
+              <div class="input-with-btn">
+                <input id="inputBarcode" type="text" inputmode="text" autocomplete="off" maxlength="48" placeholder="Auto-filled on scan or type last 4–12 digits">
+                <button id="btnGenCode" type="button" class="btn-ghost-sm" data-text="btnGenCode">Random Demo</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="inputUnit" data-text="labelUnit">Unit (Floor-Door)</label>
+                <button id="btnToggleUnitGrid" type="button" class="link-btn" data-text="unitPickerToggle">Quick Floor/Door Grid</button>
+              </div>
+              <input id="inputUnit" type="text" autocomplete="off" maxlength="20" placeholder="e.g. 5F-2 or A-801" required>
+              <div id="unitQuickGrid" class="unit-grid">
+                <div class="chip-section">
+                  <span class="chip-title" data-text="floorLabel">Floor</span>
+                  <div id="floorChips" class="chip-row"></div>
+                </div>
+                <div class="chip-section">
+                  <span class="chip-title" data-text="doorLabel">Door</span>
+                  <div id="doorChips" class="chip-row"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label" data-text="labelShelf">Shelf Zone</span>
+              <div id="shelfChips" class="chip-row shelf-chips">
+                <button type="button" class="chip active" data-shelf="A" data-text="shelfA">Zone A · Small</button>
+                <button type="button" class="chip" data-shelf="B" data-text="shelfB">Zone B · Medium</button>
+                <button type="button" class="chip" data-shelf="C" data-text="shelfC">Zone C · Large</button>
+                <button type="button" class="chip chip-cold" data-shelf="COLD" data-text="shelfCold">Fridge</button>
+                <button type="button" class="chip chip-cold" data-shelf="FREEZE" data-text="shelfFreeze">Freezer</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="selectCategory" data-text="labelCategory">Type</label>
+              <select id="selectCategory">
+                <option value="normal" data-text="catNormal">Standard</option>
+                <option value="signed" data-text="catSigned">Registered</option>
+                <option value="fresh" data-text="catFresh">Cold / Fresh</option>
+                <option value="cod" data-text="catCod">COD / Pay</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="inputNote" data-text="labelNote">Box Appearance Note (Optional, No Names/Phones)</label>
+              <input id="inputNote" type="text" autocomplete="off" maxlength="80" placeholder="e.g. Blue cooler box, fragile tape">
+              <p id="piiNoteWarn" class="warn-line" role="alert" hidden data-text="piiNoteWarn">Phone-like digits detected!</p>
+            </div>
+
+            <button id="btnCheckIn" type="submit" class="btn-submit" data-text="btnCheckIn">Confirm Check-In</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- SHELF VIEW -->
+      <section id="viewShelf" class="view-panel" hidden aria-labelledby="shelfHeading">
+        <div class="card">
+          <div class="card-head">
+            <h2 id="shelfHeading" data-text="shelfTitle">Pending Parcels &amp; Pickup</h2>
+            <button id="btnScanPickup" type="button" class="btn-secondary-sm" data-text="btnScanPickup">Scan to Pick Up</button>
+          </div>
+          <div class="search-bar">
+            <input id="inputSearch" type="search" autocomplete="off" placeholder="Search unit (e.g. 5F), barcode tail, or shelf…">
+            <button id="btnClearSearch" type="button" class="btn-ghost-sm" data-text="clear">Clear</button>
+          </div>
+          <div class="filter-row" role="tablist" aria-label="Parcel filter">
+            <button type="button" class="chip active" data-filter="all" data-text="filterAll">All Pending</button>
+            <button type="button" class="chip" data-filter="warn" data-text="filterWarn">3+ Days</button>
+            <button type="button" class="chip" data-filter="urgent" data-text="filterUrgent">7+ Days</button>
+            <button type="button" class="chip" data-filter="cold" data-text="filterCold">Cold Chain</button>
+            <button type="button" class="chip" data-filter="picked" data-text="filterPicked">Picked Up</button>
+          </div>
+          <div id="parcelList" class="parcel-list"></div>
+          <p id="emptyShelfMsg" class="empty-state" hidden data-text="emptyShelf">No parcels match this filter.</p>
+        </div>
+      </section>
+
+      <!-- BOARD VIEW -->
+      <section id="viewBoard" class="view-panel" hidden aria-labelledby="boardHeading">
+        <div class="card board-card">
+          <div class="card-head">
+            <h2 id="boardHeading" data-text="boardTitle">3. Zero-PII Reminder Board</h2>
+          </div>
+          <p class="privacy-lock-note" data-text="boardPrivacyBadge">Privacy lock: Unit, shelf, age &amp; count ONLY — zero names, phones, barcodes or photos.</p>
+
+          <div class="toggle-row">
+            <label class="switch-label">
+              <input id="optShowShelf" type="checkbox" checked>
+              <span data-text="optShowShelf">Show shelf zone</span>
+            </label>
+            <label class="switch-label">
+              <input id="optOverdueOnly" type="checkbox">
+              <span data-text="optOverdueOnly">Only 3+ days &amp; cold chain</span>
+            </label>
+          </div>
+
+          <div class="board-preview-wrap">
+            <canvas id="boardCanvas" aria-label="Zero-PII reminder board preview"></canvas>
+          </div>
+
+          <div class="btn-row board-actions">
+            <button id="btnDownloadBoard" type="button" class="btn-primary" data-text="btnDownloadBoard">Download PNG Card</button>
+            <button id="btnShareBoard" type="button" class="btn-amber" data-text="btnShareBoard">Share PNG Card</button>
+            <button id="btnCopyText" type="button" class="btn-secondary" data-text="btnCopyText">Copy Text Notice</button>
+          </div>
+
+          <pre id="boardTextPreview" class="text-preview" aria-label="Zero-PII text notice preview"></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Photo zoom dialog -->
+  <dialog id="photoModal" class="photo-modal" aria-label="Parcel thumbnail preview">
+    <form method="dialog" class="modal-head">
+      <strong id="photoModalTitle"></strong>
+      <button id="btnClosePhoto" aria-label="Close">×</button>
+    </form>
+    <img id="photoModalImg" alt="Redacted parcel thumbnail">
+  </dialog>
+
+  <!-- Toast with optional undo -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastUndoBtn" type="button" class="toast-undo" data-text="undo" hidden>Undo</button>
+  </div>
+
+  <!-- Help & Settings dialog -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="modal-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="btnShareTool" type="button" class="btn-secondary full-btn" data-text="helpShareTool">Share this tool link</button>
+
+    <h3 data-text="helpIntroTitle">How It Works (3 Seconds)</h3>
+    <div class="help-section">
+      <p data-rich="helpIntro1"></p>
+      <p data-rich="helpIntro2"></p>
+      <p data-rich="helpIntro3"></p>
+    </div>
+
+    <h3 data-text="helpSettingsTitle">Community &amp; Alert Settings</h3>
+    <div class="help-section settings-grid">
+      <label class="field-inline">
+        <span data-text="labelCommunity">Building / Community Name</span>
+        <input id="setCommunity" type="text" maxlength="40" autocomplete="off">
+      </label>
+      <div class="two-col">
+        <label class="field-inline">
+          <span data-text="labelWarnDays">Yellow alert (days)</span>
+          <input id="setWarnDays" type="number" min="1" max="30" value="3">
+        </label>
+        <label class="field-inline">
+          <span data-text="labelUrgentDays">Red alert (days)</span>
+          <input id="setUrgentDays" type="number" min="2" max="60" value="7">
+        </label>
+      </div>
+      <div class="two-col">
+        <label class="field-inline">
+          <span data-text="labelFloors">Quick-pick max floor</span>
+          <input id="setMaxFloors" type="number" min="2" max="40" value="12">
+        </label>
+        <label class="field-inline">
+          <span data-text="labelDoors">Quick-pick doors per floor</span>
+          <input id="setDoorsPerFloor" type="number" min="1" max="12" value="4">
+        </label>
+      </div>
+      <label class="switch-label">
+        <input id="setSound" type="checkbox" checked>
+        <span data-text="labelSound">Beep on scan &amp; check-in</span>
+      </label>
+      <button id="btnSaveSettings" type="button" class="btn-primary full-btn" data-text="btnSaveSettings">Save Settings</button>
+    </div>
+
+    <h3 data-text="helpDataTitle">Storage, 30-Day Purge &amp; Shift Handoff</h3>
+    <div class="help-section">
+      <p id="storageSummary" class="status-line"></p>
+      <div class="btn-row compact">
+        <button id="btnPurgeOld" type="button" class="btn-secondary" data-text="btnPurgeOld">Purge Expired Photos Now</button>
+        <button id="btnClearPicked" type="button" class="btn-secondary" data-text="btnClearPicked">Clear Picked History</button>
+        <button id="btnResetAll" type="button" class="btn-danger-sm" data-text="btnResetAll">Reset All Local Data</button>
+      </div>
+    </div>
+
+    <h3 data-text="handoffTitle">Encrypted Shift Handoff (JSON)</h3>
+    <div class="help-section">
+      <p data-rich="handoffHint"></p>
+      <label class="field-inline">
+        <span data-text="labelHandoffPass">Shift password (min 4 chars)</span>
+        <input id="inputHandoffPass" type="password" autocomplete="new-password" minlength="4" maxlength="64">
+      </label>
+      <div class="toggle-row compact">
+        <label class="switch-label">
+          <input id="handoffReplace" type="radio" name="handoffMode" value="replace">
+          <span data-text="handoffModeReplace">Replace all</span>
+        </label>
+        <label class="switch-label">
+          <input type="radio" name="handoffMode" value="merge" checked>
+          <span data-text="handoffModeMerge">Merge (keep newer)</span>
+        </label>
+      </div>
+      <div class="btn-row compact">
+        <button id="btnExportHandoff" type="button" class="btn-primary" data-text="btnExportHandoff">Export Encrypted JSON</button>
+        <button id="btnImportHandoff" type="button" class="btn-secondary" data-text="btnImportHandoff">Import Encrypted JSON</button>
+        <input id="handoffFileInput" type="file" accept="application/json,.json" hidden>
+      </div>
+      <p id="handoffStatus" class="status-line" role="status"></p>
+    </div>
+
+    <h3 data-text="helpPrivacyTitle">Privacy &amp; Browser Limits</h3>
+    <p data-rich="helpPrivacyBody"></p>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="parcel-board.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+        <a href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore more tools by TaiOne ↗</a>
+      </div>
+    </footer>
+  </dialog>
+</body>
+</html>
