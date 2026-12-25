@@ -35,13 +35,19 @@ node tools/publish.mjs
 ```
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 儲存庫：`https://github.com/peterkuo/parcel-board`（`main` 分支根目錄發布 GitHub Pages）
+- 儲存庫：`https://github.com/peterkuo/parcel-board`（公開，`main` 分支根目錄發布 GitHub Pages）
 - 正式網址：`https://peterkuo.github.io/parcel-board/`
-- 發布與清單登記狀態：將於發布與驗收完成後補記實測結果。
+- 發布提交：`e614d5a6e0e5a3e78f846e0b4aa8ed318c61ec6d`（`v001 · Beta`，`LOCAL_HEAD === REMOTE_HEAD`）
+- GitHub Pages 部署：`success`（deployment `8838568876`，`pages/builds/latest` 為 `built`）
+- 公開目錄 `webApps`：已登記為 `app80`（總數 81，`data-beta`，分類 `writingTools`，含 18 語系名稱與摘要、雙語 `about/parcel-board/` 與 `about/zh-tw/parcel-board/` 頁面及 SVG 卡片），`webApps` 已升版發布至 **`v145`**（`8598f4eb73329c9fd84188c6a5c31f562f581be3`，36/36 `verify.mjs` 全過）。
+- 本機測試清單 `webapp-kit/catalog.local`：已登記 `"parcel-board": "管室速遞哨"`（執行 `--refresh` 時 `127.0.0.1:4417` 未啟動，開啟清單服務後自動刷新）。
+- 待補驗證：`sitemap-sync` 與本機直連 `https://peterkuo.github.io/parcel-board/`（本次環境連線 `peterkuo.github.io:443` 皆逾時，請於一般網路瀏覽器或待網路恢復後複驗線上畫面與 `sitemap-sync`）。
 
 ## 已測項目與結果、實機待測項目
-- （建置與自動化驗收後填入最新結果）
-- 實機待測：iPhone Safari（無即時 BarcodeDetector，實測拍照匯入與加入主畫面）、Android Chrome（實測 `BarcodeDetector` 即時掃描與 `navigator.share` 分享 PNG 到 LINE）、平板橫向雙欄與 iOS 動態島頂端安全區。
+- `node --test tools/verify.mjs`：**13/13 PASS**（更新控制、18 語系、零重複 ID、單檔離線 `offline.html` + R042 + MIT、快捷鍵 `Ctrl/⌘+S`、快取白名單、18 語系目錄名、GoatCounter 隱私隔離、零個資投影、歷史版本隔離、預覽放行、零孤兒互動控件）。
+- 無頭 Edge CDP E2E 煙霧測試：**15/15 PASS**（桌面 `1280×800`、手機 `390×844`、阿拉伯文 RTL、`file:// offline.html` 單檔、示範包裹＋不可逆馬賽克像素覆寫、備註欄手機號碼誤填攔截、入庫 KPI、6 筆示範包裹、搜尋結案＋縮圖即焚、零個資看板 1080px PNG 與文字檢驗、AES-GCM 256 加密換班包加解密與錯密碼拒絕、30 天自動焚毀、重整持久化、`0` 筆 console error / pageerror / HTTP ≥ 400）。
+- **未安裝 `.github/workflows/verify.yml`**：目前 `gh` OAuth token 缺 `workflow` scope，故移除該 workflow 檔並採本機 `node --test tools/verify.mjs` 驗收。
+- 實機待測：iPhone Safari（無即時 `BarcodeDetector`，實測拍照匯入與加入主畫面）、Android Chrome（實測 `BarcodeDetector` 即時掃描與 `navigator.share` 分享 PNG 到 LINE）、平板橫向雙欄與 iOS 動態島頂端安全區。
 
 ## 已知限制與下一步
 - iOS Safari 尚未內建原生 `BarcodeDetector` API，目前透過「立即定格拍／拍照匯入／手動條碼／示範包裹」無縫備援。

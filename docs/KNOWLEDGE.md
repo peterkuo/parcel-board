@@ -42,4 +42,5 @@
 
 ## 📥 第四層：近期討論收件區（待壓縮）
 
-- `2026-12-25`｜首版 `v001 · Beta` 建立完成，準備執行靜態檢查、無頭瀏覽器煙霧測試、GitHub Pages 發布與 `webApps` 目錄登記。
+- `2026-12-25`｜首版 `v001 · Beta` 已完成 `verify.mjs` 13/13、無頭 Edge E2E 15/15、本機 Git 提交與推送（`e614d5a`）、GitHub Pages 部署（`success`）、本機 `catalog.local` 登記，以及公開目錄 `webApps` **`v145`**（`8598f4e`，`app80`／總數 81）上架。
+- `2026-12-25`｜踩坑紀錄：`gh` token 缺少 `workflow` scope 無法推 `.github/workflows/verify.yml`，已改移除 workflow 檔保留本機測試；另本機環境直連 `peterkuo.github.io:443` 逾時，故 `sitemap-sync` 留待後續重跑補齊。
