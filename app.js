@@ -52,17 +52,23 @@
     } catch { /* audio optional */ }
   }
 
+  function hideToast() {
+    const el = $('toast');
+    if (el.hidePopover) try { el.hidePopover(); } catch {}
+    el.hidden = true;
+    undoAction = null;
+  }
+
   function showToast(message, undoFn = null, ms = 2200) {
     clearTimeout(toastTimer);
     $('toastText').textContent = message;
     const undoBtn = $('toastUndoBtn');
     undoAction = undoFn;
     undoBtn.hidden = !undoFn;
-    $('toast').hidden = false;
-    toastTimer = setTimeout(() => {
-      $('toast').hidden = true;
-      undoAction = null;
-    }, undoFn ? Math.max(4500, ms) : ms);
+    const el = $('toast');
+    el.hidden = false;
+    if (el.showPopover) try { el.showPopover(); } catch {}
+    toastTimer = setTimeout(hideToast, undoFn ? Math.max(4500, ms) : ms);
   }
 
   function setRichText(el, text) {
@@ -156,11 +162,53 @@
     if (!hasDraftPhoto) $('stagePlaceholder').hidden = false;
   }
 
+  function renderSuggestedRect() {
+    const el = $('suggestedRect');
+    if (!el) return;
+    if (!hasDraftPhoto || draftRedacted || !suggestedPiiRect) {
+      el.hidden = true;
+      return;
+    }
+    const canvas = $('redactCanvas');
+    const stage = $('stageBox');
+    if (canvas.hidden || !canvas.width || !canvas.height) {
+      el.hidden = true;
+      return;
+    }
+    const cr = canvas.getBoundingClientRect();
+    const sr = stage.getBoundingClientRect();
+    if (!cr.width || !cr.height) {
+      el.hidden = true;
+      return;
+    }
+    // Account for object-fit: contain letterboxing inside canvas element
+    const canvasAspect = canvas.width / canvas.height;
+    const boxAspect = cr.width / cr.height;
+    let drawW = cr.width, drawH = cr.height, offX = 0, offY = 0;
+    if (boxAspect > canvasAspect) {
+      drawW = cr.height * canvasAspect;
+      offX = (cr.width - drawW) / 2;
+    } else {
+      drawH = cr.width / canvasAspect;
+      offY = (cr.height - drawH) / 2;
+    }
+    const sx = drawW / canvas.width;
+    const sy = drawH / canvas.height;
+    el.style.left = (cr.left - sr.left + offX + suggestedPiiRect.x * sx) + 'px';
+    el.style.top = (cr.top - sr.top + offY + suggestedPiiRect.y * sy) + 'px';
+    el.style.width = (suggestedPiiRect.w * sx) + 'px';
+    el.style.height = (suggestedPiiRect.h * sy) + 'px';
+    el.hidden = false;
+  }
+
   function updateRedactStatus() {
     const bar = $('redactBar');
     const st = $('redactStatus');
     bar.hidden = !hasDraftPhoto;
-    if (!hasDraftPhoto) return;
+    if (!hasDraftPhoto) {
+      renderSuggestedRect();
+      return;
+    }
     if (draftRedacted) {
       st.textContent = '✓ ' + t().redactApplied + ' — ' + t().camCaptured;
       st.classList.add('done');
@@ -168,6 +216,7 @@
       st.textContent = '⚠ ' + t().redactWarning;
       st.classList.remove('done');
     }
+    renderSuggestedRect();
   }
 
   function showDraftCanvas() {
@@ -177,6 +226,7 @@
     $('redactCanvas').hidden = false;
     hasDraftPhoto = true;
     updateRedactStatus();
+    requestAnimationFrame(renderSuggestedRect);
   }
 
   function clearDraft() {
@@ -189,6 +239,7 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     $('redactBar').hidden = true;
     $('dragRect').hidden = true;
+    $('suggestedRect').hidden = true;
     if (!stream) $('stagePlaceholder').hidden = false;
   }
 
@@ -503,6 +554,13 @@
     }
     $('piiNoteWarn').hidden = true;
 
+    if (hasDraftPhoto && !draftRedacted) {
+      if (!window.confirm(t().confirmUnredactedCheckIn)) {
+        $('btnAutoRedact').focus();
+        return;
+      }
+    }
+
     let thumb = '';
     if (hasDraftPhoto) {
       thumb = ParcelImaging.exportFlatThumbnail($('redactCanvas'), 640, 0.72);
@@ -523,8 +581,11 @@
     records.push(record);
     clearDraft();
     $('inputBarcode').value = '';
+    $('inputUnit').value = '';
     $('inputNote').value = '';
     $('camStatus').textContent = '';
+    $('unitQuickGrid').hidden = true;
+    $('btnToggleUnitGrid').setAttribute('aria-expanded', 'false');
     beep(1180, 0.09);
     updateAllViews();
     showToast(t().checkedInToast, async () => {
@@ -828,7 +889,11 @@
     if (!el) return;
     const est = ParcelStore.estimateBytes(records);
     const kb = (est.bytes / 1024).toFixed(1);
-    el.textContent = `${est.totalCount} records · ${est.photoCount} photo(s) · ~${kb} KB (auto-purge > 30d)`;
+    const fmt = t().storageSummaryFmt || '{records} records · {photos} photo(s) · ~{kb} KB (auto-purge > 30d)';
+    el.textContent = fmt
+      .replace('{records}', String(est.totalCount))
+      .replace('{photos}', String(est.photoCount))
+      .replace('{kb}', kb);
   }
 
   async function exportEncryptedHandoff() {
@@ -956,15 +1021,32 @@
       ev.target.value = '';
     };
     $('btnDemoSnap').onclick = triggerDemoSnap;
-    $('btnLoadDemo').onclick = loadDemoDataset;
+    $('btnLoadDemo').onclick = async () => {
+      await loadDemoDataset();
+      if ($('helpDialog').open) $('helpDialog').close();
+    };
+    $('btnShelfLoadDemo').onclick = loadDemoDataset;
     $('btnAutoRedact').onclick = autoRedactDraft;
     $('btnRetake').onclick = () => { clearDraft(); startCamera('intake'); };
     $('btnClearDraft').onclick = clearDraft;
     bindCanvasDragRedact();
+    window.addEventListener('resize', renderSuggestedRect);
 
     // Form
-    $('btnGenCode').onclick = () => { $('inputBarcode').value = randomDemoCode(); };
-    $('btnToggleUnitGrid').onclick = () => { $('unitQuickGrid').hidden = !$('unitQuickGrid').hidden; };
+    let unitGridManualClosed = false;
+    $('btnToggleUnitGrid').onclick = () => {
+      const nextHidden = !$('unitQuickGrid').hidden;
+      $('unitQuickGrid').hidden = nextHidden;
+      $('btnToggleUnitGrid').setAttribute('aria-expanded', nextHidden ? 'false' : 'true');
+      unitGridManualClosed = nextHidden;
+    };
+    $('inputUnit').onfocus = () => {
+      if (!$('inputUnit').value.trim() && $('unitQuickGrid').hidden && !unitGridManualClosed) {
+        $('unitQuickGrid').hidden = false;
+        $('btnToggleUnitGrid').setAttribute('aria-expanded', 'true');
+      }
+    };
+    $('inputUnit').oninput = () => { unitGridManualClosed = false; };
     for (const btn of document.querySelectorAll('#shelfChips .chip')) {
       btn.onclick = () => selectShelf(btn.dataset.shelf);
     }
@@ -1015,17 +1097,29 @@
       showToast(t().purgeDone.replace('{n}', String(res.purgedPhotos)));
     };
     $('btnClearPicked').onclick = async () => {
+      const prev = records.slice();
       await ParcelStore.clearPicked();
       records = await ParcelStore.getAll();
       updateAllViews();
-      showToast(t().deletedToast);
+      showToast(t().deletedToast, prev.length > records.length ? async () => {
+        await ParcelStore.replaceAll(prev);
+        records = await ParcelStore.getAll();
+        updateAllViews();
+        showToast(t().undoneToast);
+      } : null);
     };
     $('btnResetAll').onclick = async () => {
       if (!window.confirm(t().confirmResetAll)) return;
+      const prev = records.slice();
       await ParcelStore.replaceAll([]);
       records = [];
       updateAllViews();
-      showToast(t().deletedToast);
+      showToast(t().deletedToast, prev.length ? async () => {
+        await ParcelStore.replaceAll(prev);
+        records = await ParcelStore.getAll();
+        updateAllViews();
+        showToast(t().undoneToast);
+      } : null);
     };
 
     // Encrypted shift handoff
@@ -1039,8 +1133,7 @@
     // Toast undo
     $('toastUndoBtn').onclick = () => {
       const fn = undoAction;
-      undoAction = null;
-      $('toast').hidden = true;
+      hideToast();
       if (fn) fn();
     };
   }

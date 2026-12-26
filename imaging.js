@@ -191,11 +191,13 @@
   }
 
   // Strictly strip all personal fields before building board graphics or text.
-  function projectZeroPii(records, settings, nowMs = Date.now()) {
+  function projectZeroPii(records, settings, nowMs = Date.now(), t = null) {
     const warn = Number(settings.warnDays) || 3;
     const urgent = Number(settings.urgentDays) || 7;
     const overdueOnly = Boolean(settings.overdueOnly);
     const pending = records.filter(r => r && r.status === 'pending');
+    const coldLabel = (t && t.shelfColdShort) || 'Fridge';
+    const freezeLabel = (t && t.shelfFreezeShort) || 'Freezer';
 
     const grouped = new Map();
     const counts = { total: 0, urgent: 0, warn: 0, normal: 0, cold: 0 };
@@ -227,7 +229,7 @@
       g.maxDays = Math.max(g.maxDays, days);
       if (level === 'urgent' || (level === 'warn' && g.level === 'normal')) g.level = level;
       if (isCold) g.cold = true;
-      g.shelves.add(r.shelf === 'COLD' ? '❄️' : r.shelf === 'FREEZE' ? '🧊' : r.shelf);
+      g.shelves.add(r.shelf === 'COLD' ? coldLabel : r.shelf === 'FREEZE' ? freezeLabel : r.shelf);
     }
 
     const units = [...grouped.values()]
@@ -246,7 +248,7 @@
   }
 
   function renderReminderBoard(canvas, records, settings, t, nowMs = Date.now()) {
-    const model = projectZeroPii(records, settings, nowMs);
+    const model = projectZeroPii(records, settings, nowMs, t);
     const showShelf = settings.showShelf !== false;
     const cols = 3;
     const cellH = showShelf ? 112 : 96;
@@ -399,7 +401,7 @@
   }
 
   function buildZeroPiiText(records, settings, t, nowMs = Date.now()) {
-    const model = projectZeroPii(records, settings, nowMs);
+    const model = projectZeroPii(records, settings, nowMs, t);
     const now = new Date(nowMs);
     const pad2 = n => String(n).padStart(2, '0');
     const stamp = now.getFullYear() + '/' + pad2(now.getMonth() + 1) + '/' + pad2(now.getDate()) +

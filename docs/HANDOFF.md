@@ -19,7 +19,7 @@
 - `imaging.js`：不可逆像素馬賽克覆寫引擎、擬真示範包裹合成、零個資投影 `projectZeroPii`、LINE 催領燈號看板 PNG 與純文字生成器。
 - `app.js`：3 分頁互動狀態機、WebRTC + `BarcodeDetector` 掃描、拖曳框選與一鍵打碼、樓層戶號快選、手機號碼誤填防呆、領取結案即時焚毀縮圖與 Undo、全域錯誤逃生出口。
 - `site.js` / `download.js` / `versions.js` / `sw.js`：瀏覽器自動查版與安裝版手動更新快取隔離、GoatCounter（僅正式站 `/parcel-board/`）、`Ctrl/⌘+S` 離線單檔下載、按需歷史版本。
-- `version.js`：`const RELEASE = 'v001';`（頁首顯示 `v001 · Beta` 與不可點擊純文字 `by TaiOne`）。
+- `version.js`：`const RELEASE = 'v002';`（頁首顯示 `v002 · Beta` 與不可點擊純文字 `by TaiOne`）。
 
 ## 單檔離線版與授權
 - `offline.html` 由 `node tools/offline.mjs` 產生，完整內嵌 CSS、JS、MIT `LICENSE`、版本號、`by TaiOne` 與 R042 `webApps` 連結（無外部執行期依賴、無統計與 Service Worker）。
@@ -44,8 +44,14 @@ node tools/publish.mjs
 - 待補驗證：`sitemap-sync` 與本機直連 `https://peterkuo.github.io/parcel-board/`（本次環境連線 `peterkuo.github.io:443` 皆逾時，請於一般網路瀏覽器或待網路恢復後複驗線上畫面與 `sitemap-sync`）。
 
 ## 已測項目與結果、實機待測項目
-- `node --test tools/verify.mjs`：**13/13 PASS**（更新控制、18 語系、零重複 ID、單檔離線 `offline.html` + R042 + MIT、快捷鍵 `Ctrl/⌘+S`、快取白名單、18 語系目錄名、GoatCounter 隱私隔離、零個資投影、歷史版本隔離、預覽放行、零孤兒互動控件）。
-- 無頭 Edge CDP E2E 煙霧測試：**15/15 PASS**（桌面 `1280×800`、手機 `390×844`、阿拉伯文 RTL、`file:// offline.html` 單檔、示範包裹＋不可逆馬賽克像素覆寫、備註欄手機號碼誤填攔截、入庫 KPI、6 筆示範包裹、搜尋結案＋縮圖即焚、零個資看板 1080px PNG 與文字檢驗、AES-GCM 256 加密換班包加解密與錯密碼拒絕、30 天自動焚毀、重整持久化、`0` 筆 console error / pageerror / HTTP ≥ 400）。
+- **`v002`（2026-12-26 依 `docs/REVIEW.md` 修繕）**：
+  - 補上未打碼入庫防呆攔阻（`hasDraftPhoto && !draftRedacted` 須經確認才放行，按取消聚焦 `#btnAutoRedact`）與 `#suggestedRect` 虛線預視框（對齊 Canvas 實繪區域）。
+  - 首屏瘦身與視覺焦點校正：`#btnStartCam` 升級 `.btn-primary`；移除條碼欄旁會誤蓋條碼的 `#btnGenCode`；`#btnDemoSnap` 降級為空畫面 placeholder 內低彩度按鈕，`#btnLoadDemo` 收斂至「？」說明頁與貨架空狀態（`#btnShelfLoadDemo`）；`#unitQuickGrid` 改為預設收合（`hidden`＋`aria-expanded`）。
+  - 連掃防誤塞與看板去 Emoji：`handleCheckIn()` 送出後一併清空 `#inputUnit` 並收合樓層格；`imaging.js` PNG 看板冷藏／冷凍貨架改用純文字簡稱（`冷藏`/`冷凍`）。
+  - i18n 與生活化文案：`updateStorageSummary()` 接入 `locales.js`（`storageSummaryFmt`）；「重設草稿」「加密換班交接包（JSON）」改為「清除這張照片」「換班加密交接檔」並補充密碼提醒。
+  - R098 / R099 / R100 與穩定性：`#toast` 加上 `popover="manual"` 進 Top Layer；`#btnClearPicked` 與 `#btnResetAll` 補上 Undo 救回；所有按鈕／chip 熱區補齊 ≥44px；`storage.js` `JSON.parse` 補上 `try/catch`；重建 `offline.html`。
+  - 測試結果：`node --test tools/verify.mjs` **13/13 PASS**、`stability-lint` **0 error / 0 warn**、`stability-smoke` **5/5 gates PASS**。
+- `v001` 初始紀錄：`node --test tools/verify.mjs` **13/13 PASS**、無頭 Edge CDP E2E **15/15 PASS**。
 - **未安裝 `.github/workflows/verify.yml`**：目前 `gh` OAuth token 缺 `workflow` scope，故移除該 workflow 檔並採本機 `node --test tools/verify.mjs` 驗收。
 - 實機待測：iPhone Safari（無即時 `BarcodeDetector`，實測拍照匯入與加入主畫面）、Android Chrome（實測 `BarcodeDetector` 即時掃描與 `navigator.share` 分享 PNG 到 LINE）、平板橫向雙欄與 iOS 動態島頂端安全區。
 

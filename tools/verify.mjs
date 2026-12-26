@@ -157,9 +157,11 @@ test('zero-PII projection strips barcodes, notes, names, phones and photos', () 
     createdAt: now - 8 * day,
     status: 'pending'
   }];
-  const proj = imaging.ParcelImaging.projectZeroPii(mock, { warnDays: 3, urgentDays: 7, showShelf: true }, now);
+  const proj = imaging.ParcelImaging.projectZeroPii(mock, { warnDays: 3, urgentDays: 7, showShelf: true }, now, messages['zh-TW']);
   const serialized = JSON.stringify(proj);
   assert.ok(serialized.includes('5F-2'));
+  assert.ok(serialized.includes('冷藏'));
+  assert.doesNotMatch(serialized, /❄️|🧊/);
   assert.doesNotMatch(serialized, /TW999888777666|王小明|0912345678|base64|secret1/);
   const text = imaging.ParcelImaging.buildZeroPiiText(mock, { warnDays: 3, urgentDays: 7, showShelf: true }, messages['zh-TW'], now);
   assert.ok(text.includes('5F-2'));

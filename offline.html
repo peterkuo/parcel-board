@@ -276,14 +276,52 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   color: var(--ink-soft);
   max-width: 22rem;
   font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
 }
 .stage-placeholder svg {
   width: 48px; height: 48px;
   fill: none; stroke: var(--accent); stroke-width: 1.6;
   opacity: 0.7;
-  margin-bottom: 6px;
 }
 .stage-placeholder p { margin: 0; }
+
+.btn-demo-inline {
+  background: rgba(255, 254, 249, 0.82);
+  color: var(--accent);
+  border: 1px dashed var(--line);
+  padding: 6px 14px;
+  min-height: 44px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.btn-demo-inline:hover {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+
+.suggested-rect {
+  position: absolute;
+  border: 2.5px dashed var(--amber);
+  background: rgba(184, 119, 24, 0.14);
+  border-radius: 6px;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 2px 4px;
+}
+.suggested-rect span {
+  background: var(--amber);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  line-height: 1.3;
+}
 
 .scan-guide {
   position: absolute;
@@ -347,8 +385,8 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   color: var(--accent);
   font-size: 0.84rem;
   font-weight: 600;
-  min-height: 36px;
-  padding: 2px 6px;
+  min-height: 44px;
+  padding: 4px 8px;
   text-decoration: underline;
 }
 .full-btn { width: 100%; }
@@ -381,7 +419,7 @@ input[type="text"], input[type="search"], input[type="number"], input[type="pass
 .chip-title { font-size: 0.76rem; font-weight: 600; color: var(--ink-soft); }
 .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 10px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -460,8 +498,19 @@ input[type="text"], input[type="search"], input[type="number"], input[type="pass
 
 .parcel-sub { font-size: 0.8rem; color: var(--ink-soft); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .parcel-actions { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
-.parcel-actions button { min-height: 38px; padding: 4px 10px; font-size: 0.82rem; }
-.empty-state { text-align: center; color: var(--ink-soft); padding: 24px 12px; margin: 0; }
+.parcel-actions button { min-height: 44px; padding: 4px 12px; font-size: 0.84rem; }
+.empty-state {
+  text-align: center;
+  color: var(--ink-soft);
+  padding: 24px 12px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.empty-state[hidden] { display: none; }
+.empty-state p { margin: 0; }
 
 /* Board view */
 .privacy-lock-note {
@@ -571,6 +620,9 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Toast */
 .toast {
   position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
   left: 50%;
   transform: translateX(-50%);
   bottom: calc(74px + env(safe-area-inset-bottom, 0px));
@@ -590,8 +642,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .toast-undo {
   background: var(--amber);
   color: #fff;
-  min-height: 36px;
-  padding: 4px 10px;
+  min-height: 44px;
+  padding: 4px 12px;
   border-radius: 8px;
   font-weight: 700;
   flex-shrink: 0;
@@ -622,7 +674,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
       <div class="brand-group">
         <div class="brand-row">
           <strong id="appName" data-text="appName">ParcelBoard</strong>
-          <small class="release" dir="ltr"><span id="version">v001</span> · <span class="beta-tag">Beta</span> <span class="author-mark">by TaiOne</span></small>
+          <small class="release" dir="ltr"><span id="version">v002</span> · <span class="beta-tag">Beta</span> <span class="author-mark">by TaiOne</span></small>
         </div>
         <span class="privacy-pill" data-text="localBadge">100% Local · Zero Upload</span>
       </div>
@@ -674,7 +726,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
           <div class="card scan-card">
             <div class="card-head">
               <h2 id="scanTitleHeading" data-text="scanTitle">1. Snap &amp; Redact Label</h2>
-              <button id="btnLoadDemo" type="button" class="btn-ghost-sm" data-text="btnLoadDemo">Load Demo Data</button>
             </div>
 
             <div class="stage-box" id="stageBox">
@@ -684,19 +735,20 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
               <div id="stagePlaceholder" class="stage-placeholder">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v6M10 9v6M12.5 9v6M15.5 9v6M17.5 9v6"/></svg>
                 <p data-text="camPlaceholder">Scan a barcode with your camera, import a label photo, or tap Demo Parcel to try without a camera.</p>
+                <button id="btnDemoSnap" type="button" class="btn-demo-inline" data-text="btnDemoSnap">Demo Parcel</button>
               </div>
+              <div id="suggestedRect" class="suggested-rect" hidden aria-hidden="true"><span data-text="suggestedAreaTag">Auto-redact area</span></div>
               <div id="dragRect" class="drag-rect" hidden></div>
             </div>
 
             <p id="camStatus" class="status-line" role="status" aria-live="polite"></p>
 
             <div class="btn-row">
-              <button id="btnStartCam" type="button" class="btn-secondary" data-text="btnStartCam">Open Camera</button>
+              <button id="btnStartCam" type="button" class="btn-primary" data-text="btnStartCam">Open Camera</button>
               <button id="btnStopCam" type="button" class="btn-secondary" data-text="btnStopCam" hidden>Stop Camera</button>
               <button id="btnCaptureNow" type="button" class="btn-primary" data-text="btnCaptureNow" hidden>Snap Now</button>
               <button id="btnTakePhoto" type="button" class="btn-secondary" data-text="btnTakePhoto">Photo / File</button>
               <input id="photoFileInput" type="file" accept="image/*" capture="environment" hidden>
-              <button id="btnDemoSnap" type="button" class="btn-amber" data-text="btnDemoSnap">Demo Parcel</button>
             </div>
 
             <div id="redactBar" class="redact-bar" hidden>
@@ -704,7 +756,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
               <div class="btn-row compact">
                 <button id="btnAutoRedact" type="button" class="btn-primary" data-text="btnAutoRedact">One-Tap Redact Label</button>
                 <button id="btnRetake" type="button" class="btn-secondary" data-text="btnRetake">Retake</button>
-                <button id="btnClearDraft" type="button" class="btn-secondary" data-text="btnClearDraft">Reset Draft</button>
+                <button id="btnClearDraft" type="button" class="btn-secondary" data-text="btnClearDraft">Clear Photo</button>
               </div>
               <p class="tiny-hint" data-text="redactHint">Drag on the photo to irreversibly pixelate name &amp; phone. Original pixels are destroyed on save.</p>
             </div>
@@ -715,19 +767,16 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
             <div class="field">
               <label for="inputBarcode" data-text="labelBarcode">Tracking Code / Last Digits</label>
-              <div class="input-with-btn">
-                <input id="inputBarcode" type="text" inputmode="text" autocomplete="off" maxlength="48" placeholder="Auto-filled on scan or type last 4–12 digits">
-                <button id="btnGenCode" type="button" class="btn-ghost-sm" data-text="btnGenCode">Random Demo</button>
-              </div>
+              <input id="inputBarcode" type="text" inputmode="text" autocomplete="off" maxlength="48" placeholder="Auto-filled on scan or type last 4–12 digits">
             </div>
 
             <div class="field">
               <div class="label-row">
                 <label for="inputUnit" data-text="labelUnit">Unit (Floor-Door)</label>
-                <button id="btnToggleUnitGrid" type="button" class="link-btn" data-text="unitPickerToggle">Quick Floor/Door Grid</button>
+                <button id="btnToggleUnitGrid" type="button" class="link-btn" aria-expanded="false" data-text="unitPickerToggle">Quick Floor/Door Grid</button>
               </div>
               <input id="inputUnit" type="text" autocomplete="off" maxlength="20" placeholder="e.g. 5F-2 or A-801" required>
-              <div id="unitQuickGrid" class="unit-grid">
+              <div id="unitQuickGrid" class="unit-grid" hidden>
                 <div class="chip-section">
                   <span class="chip-title" data-text="floorLabel">Floor</span>
                   <div id="floorChips" class="chip-row"></div>
@@ -790,7 +839,10 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
             <button type="button" class="chip" data-filter="picked" data-text="filterPicked">Picked Up</button>
           </div>
           <div id="parcelList" class="parcel-list"></div>
-          <p id="emptyShelfMsg" class="empty-state" hidden data-text="emptyShelf">No parcels match this filter.</p>
+          <div id="emptyShelfMsg" class="empty-state" hidden>
+            <p data-text="emptyShelf">No parcels match this filter.</p>
+            <button id="btnShelfLoadDemo" type="button" class="btn-demo-inline" data-text="btnLoadDemo">Load Demo Data</button>
+          </div>
         </div>
       </section>
 
@@ -839,7 +891,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   </dialog>
 
   <!-- Toast with optional undo -->
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden>
     <span id="toastText"></span>
     <button id="toastUndoBtn" type="button" class="toast-undo" data-text="undo" hidden>Undo</button>
   </div>
@@ -897,13 +949,14 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     <div class="help-section">
       <p id="storageSummary" class="status-line"></p>
       <div class="btn-row compact">
+        <button id="btnLoadDemo" type="button" class="btn-secondary" data-text="btnLoadDemo">Load Demo Data</button>
         <button id="btnPurgeOld" type="button" class="btn-secondary" data-text="btnPurgeOld">Purge Expired Photos Now</button>
         <button id="btnClearPicked" type="button" class="btn-secondary" data-text="btnClearPicked">Clear Picked History</button>
         <button id="btnResetAll" type="button" class="btn-danger-sm" data-text="btnResetAll">Reset All Local Data</button>
       </div>
     </div>
 
-    <h3 data-text="handoffTitle">Encrypted Shift Handoff (JSON)</h3>
+    <h3 data-text="handoffTitle">Encrypted Shift Handoff</h3>
     <div class="help-section">
       <p data-rich="handoffHint"></p>
       <label class="field-inline">
@@ -921,8 +974,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
         </label>
       </div>
       <div class="btn-row compact">
-        <button id="btnExportHandoff" type="button" class="btn-primary" data-text="btnExportHandoff">Export Encrypted JSON</button>
-        <button id="btnImportHandoff" type="button" class="btn-secondary" data-text="btnImportHandoff">Import Encrypted JSON</button>
+        <button id="btnExportHandoff" type="button" class="btn-primary" data-text="btnExportHandoff">Export Shift File</button>
+        <button id="btnImportHandoff" type="button" class="btn-secondary" data-text="btnImportHandoff">Import Shift File</button>
         <input id="handoffFileInput" type="file" accept="application/json,.json" hidden>
       </div>
       <p id="handoffStatus" class="status-line" role="status"></p>
@@ -962,7 +1015,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1363,10 +1416,12 @@ const appEn = {
   "camCaptured": "Captured! Drag across recipient name/phone or tap Auto-Redact before saving.",
   "redactHint": "Drag on the photo to irreversibly pixelate name & phone. Original pixels are destroyed on save.",
   "btnAutoRedact": "One-Tap Redact Label",
-  "btnClearDraft": "Reset Draft",
+  "btnClearDraft": "Clear Photo",
   "btnRetake": "Retake",
   "redactApplied": "Redacted",
   "redactWarning": "Not redacted yet — tap One-Tap Redact or drag over personal info before check-in.",
+  "confirmUnredactedCheckIn": "This photo has not been redacted yet.\nConfirm there is no recipient name or phone visible before saving? (Tap Cancel to redact first.)",
+  "suggestedAreaTag": "Auto-redact area",
   "formTitle": "2. Unit & Shelf Check-In",
   "labelBarcode": "Tracking Code / Last Digits",
   "placeholderBarcode": "Auto-filled on scan or type last 4–12 digits",
@@ -1382,6 +1437,8 @@ const appEn = {
   "shelfC": "Zone C · Large",
   "shelfCold": "Fridge",
   "shelfFreeze": "Freezer",
+  "shelfColdShort": "Fridge",
+  "shelfFreezeShort": "Freezer",
   "labelCategory": "Type",
   "catNormal": "Standard",
   "catSigned": "Registered",
@@ -1452,16 +1509,17 @@ const appEn = {
   "settingsSaved": "Settings saved.",
   "helpDataTitle": "Storage, 30-Day Purge & Shift Handoff",
   "storageSummaryLoading": "Calculating local storage…",
+  "storageSummaryFmt": "{records} records · {photos} photo(s) · ~{kb} KB (auto-purge > 30d)",
   "btnPurgeOld": "Purge Expired Photos Now",
   "btnClearPicked": "Clear Picked History",
   "btnResetAll": "Reset All Local Data",
-  "confirmResetAll": "Delete ALL parcel records and photos on this device? Export a handoff JSON first if needed.",
+  "confirmResetAll": "Delete ALL parcel records and photos on this device? Export a shift handoff file first if needed.",
   "purgeDone": "Purged {n} expired image(s).",
-  "handoffTitle": "Encrypted Shift Handoff (JSON)",
-  "handoffHint": "Encrypts pending parcels with **AES-GCM 256 (PBKDF2)** before export. Only someone with your shift password can decrypt it.",
+  "handoffTitle": "Encrypted Shift Handoff",
+  "handoffHint": "Encrypts pending parcels with **AES-GCM 256** into a handoff file (.json). Share the shift password with the next desk staff to import.",
   "labelHandoffPass": "Shift password (min 4 chars)",
-  "btnExportHandoff": "Export Encrypted JSON",
-  "btnImportHandoff": "Import Encrypted JSON",
+  "btnExportHandoff": "Export Shift File",
+  "btnImportHandoff": "Import Shift File",
   "handoffPassShort": "Enter at least 4 characters for the shift password.",
   "handoffExported": "Encrypted handoff JSON downloaded.",
   "handoffImported": "Imported {n} parcel record(s).",
@@ -1505,10 +1563,12 @@ const appZhTW = {
   "camCaptured": "已定格！請拖曳框選姓名電話，或點「一鍵馬賽克面單」後再入庫。",
   "redactHint": "在照片上拖曳即可不可逆像素馬賽克；確認入庫時只保存打碼後的扁平縮圖，原圖立即銷毀。",
   "btnAutoRedact": "一鍵馬賽克面單",
-  "btnClearDraft": "重設草稿",
+  "btnClearDraft": "清除這張照片",
   "btnRetake": "重拍",
   "redactApplied": "已打碼",
-  "redactWarning": "尚未打碼：入庫前建議點「一鍵馬賽克面單」或手動拖曳遮蔽姓名電話。",
+  "redactWarning": "尚未打碼：入庫前請點「一鍵馬賽克面單」或手動拖曳遮蔽姓名電話。",
+  "confirmUnredactedCheckIn": "這張照片尚未套用馬賽克打碼！\n確定外觀沒有收件人姓名或電話，要直接入庫嗎？（建議按「取消」先打碼）",
+  "suggestedAreaTag": "預計打碼區",
   "formTitle": "2. 點選戶別與貨架入庫",
   "labelBarcode": "宅配條碼／末碼",
   "placeholderBarcode": "掃碼自動帶入，或手輸末 4～12 碼",
@@ -1524,6 +1584,8 @@ const appZhTW = {
   "shelfC": "C 區・大件",
   "shelfCold": "冷藏區",
   "shelfFreeze": "冷凍區",
+  "shelfColdShort": "冷藏",
+  "shelfFreezeShort": "冷凍",
   "labelCategory": "包裹類別",
   "catNormal": "一般件",
   "catSigned": "掛號／簽收",
@@ -1594,16 +1656,17 @@ const appZhTW = {
   "settingsSaved": "設定已儲存。",
   "helpDataTitle": "本機容量、30 天焚毀與換班交接",
   "storageSummaryLoading": "計算本機容量中…",
+  "storageSummaryFmt": "{records} 筆紀錄 · {photos} 張縮圖 · 約 {kb} KB（滿 30 天自動焚毀）",
   "btnPurgeOld": "立即焚毀過期影像",
   "btnClearPicked": "清空已領文字紀錄",
   "btnResetAll": "重設全部本機資料",
-  "confirmResetAll": "確定清空此裝置上的所有包裹與縮圖？建議先匯出加密換班交接包備份。",
+  "confirmResetAll": "確定清空此裝置上的所有包裹與縮圖？建議先產生換班加密交接檔備份。",
   "purgeDone": "已焚毀 {n} 張過期縮圖。",
-  "handoffTitle": "加密換班交接包（JSON）",
-  "handoffHint": "使用瀏覽器原生 **AES-GCM 256（PBKDF2）** 加密待領包裹清單。密文外完全不露戶別與條碼，須輸入同一密碼才能解密匯入。",
+  "handoffTitle": "換班加密交接檔",
+  "handoffHint": "將待領包裹清單加密存成換班交接檔（.json），密文外不露戶別與條碼。**密碼請寫在值班本或兩班講好**，下一班輸入同一密碼即可讀取。",
   "labelHandoffPass": "換班密碼（至少 4 碼）",
-  "btnExportHandoff": "匯出加密交接包",
-  "btnImportHandoff": "匯入加密交接包",
+  "btnExportHandoff": "產生換班交接檔",
+  "btnImportHandoff": "讀取換班交接檔",
   "handoffPassShort": "請輸入至少 4 碼的換班密碼。",
   "handoffExported": "已下載加密換班交接包 JSON。",
   "handoffImported": "已成功解密並匯入 {n} 筆包裹資料。",
@@ -1647,10 +1710,12 @@ const appZhCN = {
   "camCaptured": "已定格！请拖拽框选姓名电话，或点“一键马赛克面单”后再入库。",
   "redactHint": "在照片上拖拽即可不可逆像素马赛克；入库仅保存打码后的缩略图，原图立即销毁。",
   "btnAutoRedact": "一键马赛克面单",
-  "btnClearDraft": "重设草稿",
+  "btnClearDraft": "清除这张照片",
   "btnRetake": "重拍",
   "redactApplied": "已打码",
-  "redactWarning": "尚未打码：建议先点“一键马赛克面单”或手动遮蔽姓名电话。",
+  "redactWarning": "尚未打码：入库前请点“一键马赛克面单”或手动遮蔽姓名电话。",
+  "confirmUnredactedCheckIn": "这张照片尚未套用马赛克打码！\n确定外观没有收件人姓名或电话，要直接入库吗？（建议点“取消”先打码）",
+  "suggestedAreaTag": "预计打码区",
   "formTitle": "2. 点选户别与货架入库",
   "labelBarcode": "快递条码／尾号",
   "placeholderBarcode": "扫码自动填入，或手输尾号",
@@ -1666,6 +1731,8 @@ const appZhCN = {
   "shelfC": "C 区・大件",
   "shelfCold": "冷藏区",
   "shelfFreeze": "冷冻区",
+  "shelfColdShort": "冷藏",
+  "shelfFreezeShort": "冷冻",
   "labelCategory": "包裹类别",
   "catNormal": "普通件",
   "catSigned": "挂号／签收",
@@ -1736,16 +1803,17 @@ const appZhCN = {
   "settingsSaved": "设置已保存。",
   "helpDataTitle": "本地容量、30 天销毁与交接",
   "storageSummaryLoading": "计算本地容量中…",
+  "storageSummaryFmt": "{records} 条记录 · {photos} 张缩略图 · 约 {kb} KB（满 30 天自动销毁）",
   "btnPurgeOld": "立即销毁过期影像",
   "btnClearPicked": "清空已领文字记录",
   "btnResetAll": "重设全部本地数据",
   "confirmResetAll": "确定清空所有包裹与缩略图？",
   "purgeDone": "已销毁 {n} 张过期缩略图。",
-  "handoffTitle": "加密换班交接包（JSON）",
-  "handoffHint": "使用 **AES-GCM 256（PBKDF2）** 加密待领包裹。",
+  "handoffTitle": "换班加密交接文件",
+  "handoffHint": "使用 **AES-GCM 256** 将待领包裹加密保存为交接文件（.json）。**密码请写在值班本或两班约定好**，下一班输入同一密码即可读取。",
   "labelHandoffPass": "交接密码（至少 4 位）",
-  "btnExportHandoff": "导出加密交接包",
-  "btnImportHandoff": "导入加密交接包",
+  "btnExportHandoff": "生成换班交接文件",
+  "btnImportHandoff": "读取换班交接文件",
   "handoffPassShort": "请输入至少 4 位密码。",
   "handoffExported": "已下载加密交接包 JSON。",
   "handoffImported": "已导入 {n} 条包裹记录。",
@@ -2075,7 +2143,12 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const cipher = b64Decode(envelope.ciphertext);
     const key = await deriveKey(password, salt);
     const plain = await global.crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
-    const parsed = JSON.parse(new TextDecoder().decode(plain));
+    let parsed;
+    try {
+      parsed = JSON.parse(new TextDecoder().decode(plain));
+    } catch {
+      throw Error('BAD_PAYLOAD');
+    }
     if (!parsed || !Array.isArray(parsed.records)) throw Error('BAD_PAYLOAD');
     return parsed;
   }
@@ -2319,11 +2392,13 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   // Strictly strip all personal fields before building board graphics or text.
-  function projectZeroPii(records, settings, nowMs = Date.now()) {
+  function projectZeroPii(records, settings, nowMs = Date.now(), t = null) {
     const warn = Number(settings.warnDays) || 3;
     const urgent = Number(settings.urgentDays) || 7;
     const overdueOnly = Boolean(settings.overdueOnly);
     const pending = records.filter(r => r && r.status === 'pending');
+    const coldLabel = (t && t.shelfColdShort) || 'Fridge';
+    const freezeLabel = (t && t.shelfFreezeShort) || 'Freezer';
 
     const grouped = new Map();
     const counts = { total: 0, urgent: 0, warn: 0, normal: 0, cold: 0 };
@@ -2355,7 +2430,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       g.maxDays = Math.max(g.maxDays, days);
       if (level === 'urgent' || (level === 'warn' && g.level === 'normal')) g.level = level;
       if (isCold) g.cold = true;
-      g.shelves.add(r.shelf === 'COLD' ? '❄️' : r.shelf === 'FREEZE' ? '🧊' : r.shelf);
+      g.shelves.add(r.shelf === 'COLD' ? coldLabel : r.shelf === 'FREEZE' ? freezeLabel : r.shelf);
     }
 
     const units = [...grouped.values()]
@@ -2374,7 +2449,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   function renderReminderBoard(canvas, records, settings, t, nowMs = Date.now()) {
-    const model = projectZeroPii(records, settings, nowMs);
+    const model = projectZeroPii(records, settings, nowMs, t);
     const showShelf = settings.showShelf !== false;
     const cols = 3;
     const cellH = showShelf ? 112 : 96;
@@ -2527,7 +2602,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   function buildZeroPiiText(records, settings, t, nowMs = Date.now()) {
-    const model = projectZeroPii(records, settings, nowMs);
+    const model = projectZeroPii(records, settings, nowMs, t);
     const now = new Date(nowMs);
     const pad2 = n => String(n).padStart(2, '0');
     const stamp = now.getFullYear() + '/' + pad2(now.getMonth() + 1) + '/' + pad2(now.getDate()) +
@@ -2624,17 +2699,23 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     } catch { /* audio optional */ }
   }
 
+  function hideToast() {
+    const el = $('toast');
+    if (el.hidePopover) try { el.hidePopover(); } catch {}
+    el.hidden = true;
+    undoAction = null;
+  }
+
   function showToast(message, undoFn = null, ms = 2200) {
     clearTimeout(toastTimer);
     $('toastText').textContent = message;
     const undoBtn = $('toastUndoBtn');
     undoAction = undoFn;
     undoBtn.hidden = !undoFn;
-    $('toast').hidden = false;
-    toastTimer = setTimeout(() => {
-      $('toast').hidden = true;
-      undoAction = null;
-    }, undoFn ? Math.max(4500, ms) : ms);
+    const el = $('toast');
+    el.hidden = false;
+    if (el.showPopover) try { el.showPopover(); } catch {}
+    toastTimer = setTimeout(hideToast, undoFn ? Math.max(4500, ms) : ms);
   }
 
   function setRichText(el, text) {
@@ -2728,11 +2809,53 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     if (!hasDraftPhoto) $('stagePlaceholder').hidden = false;
   }
 
+  function renderSuggestedRect() {
+    const el = $('suggestedRect');
+    if (!el) return;
+    if (!hasDraftPhoto || draftRedacted || !suggestedPiiRect) {
+      el.hidden = true;
+      return;
+    }
+    const canvas = $('redactCanvas');
+    const stage = $('stageBox');
+    if (canvas.hidden || !canvas.width || !canvas.height) {
+      el.hidden = true;
+      return;
+    }
+    const cr = canvas.getBoundingClientRect();
+    const sr = stage.getBoundingClientRect();
+    if (!cr.width || !cr.height) {
+      el.hidden = true;
+      return;
+    }
+    // Account for object-fit: contain letterboxing inside canvas element
+    const canvasAspect = canvas.width / canvas.height;
+    const boxAspect = cr.width / cr.height;
+    let drawW = cr.width, drawH = cr.height, offX = 0, offY = 0;
+    if (boxAspect > canvasAspect) {
+      drawW = cr.height * canvasAspect;
+      offX = (cr.width - drawW) / 2;
+    } else {
+      drawH = cr.width / canvasAspect;
+      offY = (cr.height - drawH) / 2;
+    }
+    const sx = drawW / canvas.width;
+    const sy = drawH / canvas.height;
+    el.style.left = (cr.left - sr.left + offX + suggestedPiiRect.x * sx) + 'px';
+    el.style.top = (cr.top - sr.top + offY + suggestedPiiRect.y * sy) + 'px';
+    el.style.width = (suggestedPiiRect.w * sx) + 'px';
+    el.style.height = (suggestedPiiRect.h * sy) + 'px';
+    el.hidden = false;
+  }
+
   function updateRedactStatus() {
     const bar = $('redactBar');
     const st = $('redactStatus');
     bar.hidden = !hasDraftPhoto;
-    if (!hasDraftPhoto) return;
+    if (!hasDraftPhoto) {
+      renderSuggestedRect();
+      return;
+    }
     if (draftRedacted) {
       st.textContent = '✓ ' + t().redactApplied + ' — ' + t().camCaptured;
       st.classList.add('done');
@@ -2740,6 +2863,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       st.textContent = '⚠ ' + t().redactWarning;
       st.classList.remove('done');
     }
+    renderSuggestedRect();
   }
 
   function showDraftCanvas() {
@@ -2749,6 +2873,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     $('redactCanvas').hidden = false;
     hasDraftPhoto = true;
     updateRedactStatus();
+    requestAnimationFrame(renderSuggestedRect);
   }
 
   function clearDraft() {
@@ -2761,6 +2886,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     $('redactBar').hidden = true;
     $('dragRect').hidden = true;
+    $('suggestedRect').hidden = true;
     if (!stream) $('stagePlaceholder').hidden = false;
   }
 
@@ -3075,6 +3201,13 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     }
     $('piiNoteWarn').hidden = true;
 
+    if (hasDraftPhoto && !draftRedacted) {
+      if (!window.confirm(t().confirmUnredactedCheckIn)) {
+        $('btnAutoRedact').focus();
+        return;
+      }
+    }
+
     let thumb = '';
     if (hasDraftPhoto) {
       thumb = ParcelImaging.exportFlatThumbnail($('redactCanvas'), 640, 0.72);
@@ -3095,8 +3228,11 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     records.push(record);
     clearDraft();
     $('inputBarcode').value = '';
+    $('inputUnit').value = '';
     $('inputNote').value = '';
     $('camStatus').textContent = '';
+    $('unitQuickGrid').hidden = true;
+    $('btnToggleUnitGrid').setAttribute('aria-expanded', 'false');
     beep(1180, 0.09);
     updateAllViews();
     showToast(t().checkedInToast, async () => {
@@ -3400,7 +3536,11 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     if (!el) return;
     const est = ParcelStore.estimateBytes(records);
     const kb = (est.bytes / 1024).toFixed(1);
-    el.textContent = `${est.totalCount} records · ${est.photoCount} photo(s) · ~${kb} KB (auto-purge > 30d)`;
+    const fmt = t().storageSummaryFmt || '{records} records · {photos} photo(s) · ~{kb} KB (auto-purge > 30d)';
+    el.textContent = fmt
+      .replace('{records}', String(est.totalCount))
+      .replace('{photos}', String(est.photoCount))
+      .replace('{kb}', kb);
   }
 
   async function exportEncryptedHandoff() {
@@ -3528,15 +3668,32 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       ev.target.value = '';
     };
     $('btnDemoSnap').onclick = triggerDemoSnap;
-    $('btnLoadDemo').onclick = loadDemoDataset;
+    $('btnLoadDemo').onclick = async () => {
+      await loadDemoDataset();
+      if ($('helpDialog').open) $('helpDialog').close();
+    };
+    $('btnShelfLoadDemo').onclick = loadDemoDataset;
     $('btnAutoRedact').onclick = autoRedactDraft;
     $('btnRetake').onclick = () => { clearDraft(); startCamera('intake'); };
     $('btnClearDraft').onclick = clearDraft;
     bindCanvasDragRedact();
+    window.addEventListener('resize', renderSuggestedRect);
 
     // Form
-    $('btnGenCode').onclick = () => { $('inputBarcode').value = randomDemoCode(); };
-    $('btnToggleUnitGrid').onclick = () => { $('unitQuickGrid').hidden = !$('unitQuickGrid').hidden; };
+    let unitGridManualClosed = false;
+    $('btnToggleUnitGrid').onclick = () => {
+      const nextHidden = !$('unitQuickGrid').hidden;
+      $('unitQuickGrid').hidden = nextHidden;
+      $('btnToggleUnitGrid').setAttribute('aria-expanded', nextHidden ? 'false' : 'true');
+      unitGridManualClosed = nextHidden;
+    };
+    $('inputUnit').onfocus = () => {
+      if (!$('inputUnit').value.trim() && $('unitQuickGrid').hidden && !unitGridManualClosed) {
+        $('unitQuickGrid').hidden = false;
+        $('btnToggleUnitGrid').setAttribute('aria-expanded', 'true');
+      }
+    };
+    $('inputUnit').oninput = () => { unitGridManualClosed = false; };
     for (const btn of document.querySelectorAll('#shelfChips .chip')) {
       btn.onclick = () => selectShelf(btn.dataset.shelf);
     }
@@ -3587,17 +3744,29 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       showToast(t().purgeDone.replace('{n}', String(res.purgedPhotos)));
     };
     $('btnClearPicked').onclick = async () => {
+      const prev = records.slice();
       await ParcelStore.clearPicked();
       records = await ParcelStore.getAll();
       updateAllViews();
-      showToast(t().deletedToast);
+      showToast(t().deletedToast, prev.length > records.length ? async () => {
+        await ParcelStore.replaceAll(prev);
+        records = await ParcelStore.getAll();
+        updateAllViews();
+        showToast(t().undoneToast);
+      } : null);
     };
     $('btnResetAll').onclick = async () => {
       if (!window.confirm(t().confirmResetAll)) return;
+      const prev = records.slice();
       await ParcelStore.replaceAll([]);
       records = [];
       updateAllViews();
-      showToast(t().deletedToast);
+      showToast(t().deletedToast, prev.length ? async () => {
+        await ParcelStore.replaceAll(prev);
+        records = await ParcelStore.getAll();
+        updateAllViews();
+        showToast(t().undoneToast);
+      } : null);
     };
 
     // Encrypted shift handoff
@@ -3611,8 +3780,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     // Toast undo
     $('toastUndoBtn').onclick = () => {
       const fn = undoAction;
-      undoAction = null;
-      $('toast').hidden = true;
+      hideToast();
       if (fn) fn();
     };
   }

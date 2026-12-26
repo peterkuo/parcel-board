@@ -284,7 +284,12 @@
     const cipher = b64Decode(envelope.ciphertext);
     const key = await deriveKey(password, salt);
     const plain = await global.crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
-    const parsed = JSON.parse(new TextDecoder().decode(plain));
+    let parsed;
+    try {
+      parsed = JSON.parse(new TextDecoder().decode(plain));
+    } catch {
+      throw Error('BAD_PAYLOAD');
+    }
     if (!parsed || !Array.isArray(parsed.records)) throw Error('BAD_PAYLOAD');
     return parsed;
   }
