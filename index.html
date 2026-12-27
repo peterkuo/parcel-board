@@ -376,5 +376,18 @@
       </div>
     </footer>
   </dialog>
+
+  <!-- In-page confirmation dialog (replaces native confirm) -->
+  <dialog id="confirmDialog" class="confirm-modal" aria-labelledby="confirmTitle">
+    <form method="dialog" class="modal-head">
+      <h2 id="confirmTitle" data-text="confirmTitle">Please confirm</h2>
+      <button id="confirmCloseBtn" value="cancel" aria-label="Close">×</button>
+    </form>
+    <p id="confirmMessage"></p>
+    <div class="confirm-actions">
+      <button id="confirmCancelBtn" type="button" class="btn-secondary" data-text="confirmCancel">Cancel</button>
+      <button id="confirmOkBtn" type="button" class="btn-primary" data-text="confirmOk">Confirm</button>
+    </div>
+  </dialog>
 </body>
 </html>

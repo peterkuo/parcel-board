@@ -26,6 +26,29 @@
 
   const t = () => messages[lang] || messages.en;
 
+  let confirmResolve = null;
+  function askConfirm(message) {
+    const dlg = $('confirmDialog');
+    if (!dlg || typeof dlg.showModal !== 'function') return Promise.resolve(false);
+    if (confirmResolve) {
+      const prev = confirmResolve;
+      confirmResolve = null;
+      prev(false);
+    }
+    $('confirmMessage').textContent = String(message || '');
+    return new Promise(resolve => {
+      confirmResolve = resolve;
+      dlg.onclose = () => {
+        const done = confirmResolve;
+        confirmResolve = null;
+        if (done) done(dlg.returnValue === 'ok');
+      };
+      dlg.returnValue = 'cancel';
+      dlg.showModal();
+      $('confirmCancelBtn')?.focus();
+    });
+  }
+
   function showFatal() {
     const banner = $('fatalBanner');
     if (banner) banner.hidden = false;
@@ -555,7 +578,7 @@
     $('piiNoteWarn').hidden = true;
 
     if (hasDraftPhoto && !draftRedacted) {
-      if (!window.confirm(t().confirmUnredactedCheckIn)) {
+      if (!(await askConfirm(t().confirmUnredactedCheckIn))) {
         $('btnAutoRedact').focus();
         return;
       }
@@ -795,7 +818,7 @@
   }
 
   async function removeParcel(id) {
-    if (!window.confirm(t().confirmDelete)) return;
+    if (!(await askConfirm(t().confirmDelete))) return;
     const prev = records.find(r => r.id === id);
     records = records.filter(r => r.id !== id);
     await ParcelStore.deleteParcel(id);
@@ -1109,7 +1132,7 @@
       } : null);
     };
     $('btnResetAll').onclick = async () => {
-      if (!window.confirm(t().confirmResetAll)) return;
+      if (!(await askConfirm(t().confirmResetAll))) return;
       const prev = records.slice();
       await ParcelStore.replaceAll([]);
       records = [];
@@ -1136,6 +1159,12 @@
       hideToast();
       if (fn) fn();
     };
+    $('confirmCancelBtn').onclick = () => $('confirmDialog').close('cancel');
+    $('confirmOkBtn').onclick = () => $('confirmDialog').close('ok');
+    $('confirmCloseBtn').onclick = () => $('confirmDialog').close('cancel');
+    $('confirmDialog').addEventListener('click', ev => {
+      if (ev.target === $('confirmDialog')) $('confirmDialog').close('cancel');
+    });
   }
 
   // Expose safe hook for site.js update guard

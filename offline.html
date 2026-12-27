@@ -47,6 +47,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; padding: 0; overflow-x: hidden; background: var(--bg); color: var(--ink); }
 
 body {
@@ -638,7 +639,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   max-width: min(92vw, 30rem);
   font-size: 0.9rem;
 }
+.toast:not(:popover-open) { display: none; }
 .toast[hidden] { display: none; }
+.confirm-modal p { margin: 0 0 14px; white-space: pre-line; line-height: 1.55; font-size: 0.94rem; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.confirm-actions button { min-width: 84px; min-height: 44px; }
 .toast-undo {
   background: var(--amber);
   color: #fff;
@@ -1014,8 +1019,21 @@ SOFTWARE.</pre></details>
       </div>
     </footer>
   </dialog>
+
+  <!-- In-page confirmation dialog (replaces native confirm) -->
+  <dialog id="confirmDialog" class="confirm-modal" aria-labelledby="confirmTitle">
+    <form method="dialog" class="modal-head">
+      <h2 id="confirmTitle" data-text="confirmTitle">Please confirm</h2>
+      <button id="confirmCloseBtn" value="cancel" aria-label="Close">×</button>
+    </form>
+    <p id="confirmMessage"></p>
+    <div class="confirm-actions">
+      <button id="confirmCancelBtn" type="button" class="btn-secondary" data-text="confirmCancel">Cancel</button>
+      <button id="confirmOkBtn" type="button" class="btn-primary" data-text="confirmOk">Confirm</button>
+    </div>
+  </dialog>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -1514,6 +1532,9 @@ const appEn = {
   "btnClearPicked": "Clear Picked History",
   "btnResetAll": "Reset All Local Data",
   "confirmResetAll": "Delete ALL parcel records and photos on this device? Export a shift handoff file first if needed.",
+  "confirmTitle": "Please confirm",
+  "confirmOk": "Confirm",
+  "confirmCancel": "Cancel",
   "purgeDone": "Purged {n} expired image(s).",
   "handoffTitle": "Encrypted Shift Handoff",
   "handoffHint": "Encrypts pending parcels with **AES-GCM 256** into a handoff file (.json). Share the shift password with the next desk staff to import.",
@@ -1661,6 +1682,9 @@ const appZhTW = {
   "btnClearPicked": "清空已領文字紀錄",
   "btnResetAll": "重設全部本機資料",
   "confirmResetAll": "確定清空此裝置上的所有包裹與縮圖？建議先產生換班加密交接檔備份。",
+  "confirmTitle": "請確認",
+  "confirmOk": "確定",
+  "confirmCancel": "取消",
   "purgeDone": "已焚毀 {n} 張過期縮圖。",
   "handoffTitle": "換班加密交接檔",
   "handoffHint": "將待領包裹清單加密存成換班交接檔（.json），密文外不露戶別與條碼。**密碼請寫在值班本或兩班講好**，下一班輸入同一密碼即可讀取。",
@@ -1808,6 +1832,9 @@ const appZhCN = {
   "btnClearPicked": "清空已领文字记录",
   "btnResetAll": "重设全部本地数据",
   "confirmResetAll": "确定清空所有包裹与缩略图？",
+  "confirmTitle": "请确认",
+  "confirmOk": "确定",
+  "confirmCancel": "取消",
   "purgeDone": "已销毁 {n} 张过期缩略图。",
   "handoffTitle": "换班加密交接文件",
   "handoffHint": "使用 **AES-GCM 256** 将待领包裹加密保存为交接文件（.json）。**密码请写在值班本或两班约定好**，下一班输入同一密码即可读取。",
@@ -2673,6 +2700,29 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   const t = () => messages[lang] || messages.en;
 
+  let confirmResolve = null;
+  function askConfirm(message) {
+    const dlg = $('confirmDialog');
+    if (!dlg || typeof dlg.showModal !== 'function') return Promise.resolve(false);
+    if (confirmResolve) {
+      const prev = confirmResolve;
+      confirmResolve = null;
+      prev(false);
+    }
+    $('confirmMessage').textContent = String(message || '');
+    return new Promise(resolve => {
+      confirmResolve = resolve;
+      dlg.onclose = () => {
+        const done = confirmResolve;
+        confirmResolve = null;
+        if (done) done(dlg.returnValue === 'ok');
+      };
+      dlg.returnValue = 'cancel';
+      dlg.showModal();
+      $('confirmCancelBtn')?.focus();
+    });
+  }
+
   function showFatal() {
     const banner = $('fatalBanner');
     if (banner) banner.hidden = false;
@@ -3202,7 +3252,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     $('piiNoteWarn').hidden = true;
 
     if (hasDraftPhoto && !draftRedacted) {
-      if (!window.confirm(t().confirmUnredactedCheckIn)) {
+      if (!(await askConfirm(t().confirmUnredactedCheckIn))) {
         $('btnAutoRedact').focus();
         return;
       }
@@ -3442,7 +3492,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   async function removeParcel(id) {
-    if (!window.confirm(t().confirmDelete)) return;
+    if (!(await askConfirm(t().confirmDelete))) return;
     const prev = records.find(r => r.id === id);
     records = records.filter(r => r.id !== id);
     await ParcelStore.deleteParcel(id);
@@ -3756,7 +3806,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       } : null);
     };
     $('btnResetAll').onclick = async () => {
-      if (!window.confirm(t().confirmResetAll)) return;
+      if (!(await askConfirm(t().confirmResetAll))) return;
       const prev = records.slice();
       await ParcelStore.replaceAll([]);
       records = [];
@@ -3783,6 +3833,12 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       hideToast();
       if (fn) fn();
     };
+    $('confirmCancelBtn').onclick = () => $('confirmDialog').close('cancel');
+    $('confirmOkBtn').onclick = () => $('confirmDialog').close('ok');
+    $('confirmCloseBtn').onclick = () => $('confirmDialog').close('cancel');
+    $('confirmDialog').addEventListener('click', ev => {
+      if (ev.target === $('confirmDialog')) $('confirmDialog').close('cancel');
+    });
   }
 
   // Expose safe hook for site.js update guard

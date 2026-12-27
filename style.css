@@ -33,6 +33,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; padding: 0; overflow-x: hidden; background: var(--bg); color: var(--ink); }
 
 body {
@@ -624,7 +625,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   max-width: min(92vw, 30rem);
   font-size: 0.9rem;
 }
+.toast:not(:popover-open) { display: none; }
 .toast[hidden] { display: none; }
+.confirm-modal p { margin: 0 0 14px; white-space: pre-line; line-height: 1.55; font-size: 0.94rem; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.confirm-actions button { min-width: 84px; min-height: 44px; }
 .toast-undo {
   background: var(--amber);
   color: #fff;

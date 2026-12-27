@@ -19,7 +19,7 @@
 - `imaging.js`：不可逆像素馬賽克覆寫引擎、擬真示範包裹合成、零個資投影 `projectZeroPii`、LINE 催領燈號看板 PNG 與純文字生成器。
 - `app.js`：3 分頁互動狀態機、WebRTC + `BarcodeDetector` 掃描、拖曳框選與一鍵打碼、樓層戶號快選、手機號碼誤填防呆、領取結案即時焚毀縮圖與 Undo、全域錯誤逃生出口。
 - `site.js` / `download.js` / `versions.js` / `sw.js`：瀏覽器自動查版與安裝版手動更新快取隔離、GoatCounter（僅正式站 `/parcel-board/`）、`Ctrl/⌘+S` 離線單檔下載、按需歷史版本。
-- `version.js`：`const RELEASE = 'v002';`（頁首顯示 `v002 · Beta` 與不可點擊純文字 `by TaiOne`）。
+- `version.js`：`const RELEASE = 'v003';`（頁首顯示 `v003 · Beta` 與不可點擊純文字 `by TaiOne`）。
 
 ## 單檔離線版與授權
 - `offline.html` 由 `node tools/offline.mjs` 產生，完整內嵌 CSS、JS、MIT `LICENSE`、版本號、`by TaiOne` 與 R042 `webApps` 連結（無外部執行期依賴、無統計與 Service Worker）。
@@ -44,6 +44,10 @@ node tools/publish.mjs
 - 待補驗證：`sitemap-sync` 與本機直連 `https://peterkuo.github.io/parcel-board/`（本次環境連線 `peterkuo.github.io:443` 皆逾時，請於一般網路瀏覽器或待網路恢復後複驗線上畫面與 `sitemap-sync`）。
 
 ## 已測項目與結果、實機待測項目
+- **`v003`（2026-12-27 Wave 3 底線修繕）**：
+  - 補齊全域 `[hidden] { display: none !important; }`（R105/R143）與 `.toast:not(:popover-open) { display: none; }`（R098/R154）。
+  - 3 處原生 `window.confirm()` 改為內嵌 `<dialog id="confirmDialog">`（保留既有 `<dialog>` 順序於 `#helpDialog` 之後，支援 `confirmTitle`/`confirmOk`/`confirmCancel` 三語回退）；升版 `v003`、重建 `offline.html` 並封存 `history/v002.html`。
+  - 驗證結果：`verify.mjs` 13/13 PASS、`stability-lint` 0 error（1 warn）、`stability-smoke` 8/8 PASS（1 warn）。
 - **`v002`（2026-12-26 依 `docs/REVIEW.md` 修繕）**：
   - 補上未打碼入庫防呆攔阻（`hasDraftPhoto && !draftRedacted` 須經確認才放行，按取消聚焦 `#btnAutoRedact`）與 `#suggestedRect` 虛線預視框（對齊 Canvas 實繪區域）。
   - 首屏瘦身與視覺焦點校正：`#btnStartCam` 升級 `.btn-primary`；移除條碼欄旁會誤蓋條碼的 `#btnGenCode`；`#btnDemoSnap` 降級為空畫面 placeholder 內低彩度按鈕，`#btnLoadDemo` 收斂至「？」說明頁與貨架空狀態（`#btnShelfLoadDemo`）；`#unitQuickGrid` 改為預設收合（`hidden`＋`aria-expanded`）。
