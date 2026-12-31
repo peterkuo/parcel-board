@@ -50,7 +50,7 @@ test('one portable file with same version, R042 link and full license', () => {
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.match(read('version.js').trim(), /^const RELEASE = 'v(?:\d{3}|[1-9]\d{3,})';$/);
   assert.ok(html.includes(read('version.js').trim()));
-  const scrubbed = html.replace(/<a\s+href="https:\/\/peterkuo\.github\.io\/webApps\/"[^>]*>/g, '');
+  const scrubbed = html.replace(/<a\s+href="https:\/\/peterkuo\.github\.io\/webApps\/"[^>]*>/g, '').replace(/<a\b[^>]*id="feedback"[^>]*href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/[^"]*"[^>]*>[^<]*<\/a>/g, '');
   assert.doesNotMatch(scrubbed, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.doesNotMatch(read('style.css'), /@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline\.html" download=/);

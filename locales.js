@@ -33,7 +33,8 @@ const baseMessages = {
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
     "moreApps": "Explore more tools by TaiOne ↗",
-    "moreAppsAria": "Explore more tools by TaiOne (opens in a new tab)"
+    "moreAppsAria": "Explore more tools by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -65,7 +66,8 @@ const baseMessages = {
     "updated": "新版已下載，下次開啟時生效。",
     "updateFailed": "更新失敗，請確認連線後再試。",
     "moreApps": "查看 TaiOne 的其他應用程式 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開新分頁）"
+    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開新分頁）",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -97,7 +99,8 @@ const baseMessages = {
     "updated": "新版已下载，下次打开时生效。",
     "updateFailed": "更新失败，请检查网络后重试。",
     "moreApps": "查看 TaiOne 的其他应用 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）"
+    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "name": "日本語",
@@ -115,7 +118,8 @@ const baseMessages = {
     "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
     "clear": "クリア", "checkUpdate": "更新を確認してインストール", "checking": "確認中…",
     "latest": "最新のバージョンです。", "updated": "次回起動時に新しいバージョンが適用されます。", "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
-    "moreApps": "TaiOne の他のアプリを見る ↗", "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）"
+    "moreApps": "TaiOne の他のアプリを見る ↗", "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "name": "한국어",
@@ -133,7 +137,8 @@ const baseMessages = {
     "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
     "clear": "초기화", "checkUpdate": "업데이트 확인 및 설치", "checking": "확인 중…",
     "latest": "최신 버전입니다.", "updated": "새 버전은 다음에 열 때 적용됩니다.", "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
-    "moreApps": "TaiOne의 다른 앱 보기 ↗", "moreAppsAria": "TaiOne의 다른 앱 보기(새 탭에서 열림)"
+    "moreApps": "TaiOne의 다른 앱 보기 ↗", "moreAppsAria": "TaiOne의 다른 앱 보기(새 탭에서 열림)",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "name": "Español",
@@ -151,7 +156,8 @@ const baseMessages = {
     "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
     "clear": "Borrar", "checkUpdate": "Buscar e instalar actualizaciones", "checking": "Buscando…",
     "latest": "Ya tienes la última versión.", "updated": "La actualización se aplicará la próxima vez que abras la aplicación.", "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
-    "moreApps": "Ver más herramientas de TaiOne ↗", "moreAppsAria": "Ver más herramientas de TaiOne (se abre en una pestaña nueva)"
+    "moreApps": "Ver más herramientas de TaiOne ↗", "moreAppsAria": "Ver más herramientas de TaiOne (se abre en una pestaña nueva)",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "name": "Português",
@@ -169,7 +175,8 @@ const baseMessages = {
     "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
     "clear": "Limpar", "checkUpdate": "Verificar e instalar atualizações", "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.", "updated": "A nova versão será aplicada na próxima vez que abrir o app.", "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
-    "moreApps": "Ver mais ferramentas de TaiOne ↗", "moreAppsAria": "Ver mais ferramentas de TaiOne (abre em nova aba)"
+    "moreApps": "Ver mais ferramentas de TaiOne ↗", "moreAppsAria": "Ver mais ferramentas de TaiOne (abre em nova aba)",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "name": "Français",
@@ -187,7 +194,8 @@ const baseMessages = {
     "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
     "clear": "Effacer", "checkUpdate": "Rechercher et installer les mises à jour", "checking": "Vérification…",
     "latest": "La version est à jour.", "updated": "La mise à jour s’appliquera à la prochaine ouverture.", "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
-    "moreApps": "Autres outils de TaiOne ↗", "moreAppsAria": "Autres outils de TaiOne (s’ouvre dans un nouvel onglet)"
+    "moreApps": "Autres outils de TaiOne ↗", "moreAppsAria": "Autres outils de TaiOne (s’ouvre dans un nouvel onglet)",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "name": "Deutsch",
@@ -205,7 +213,8 @@ const baseMessages = {
     "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
     "clear": "Löschen", "checkUpdate": "Updates suchen und installieren", "checking": "Suche läuft…",
     "latest": "Die Version ist aktuell.", "updated": "Das Update wird beim nächsten Öffnen wirksam.", "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
-    "moreApps": "Weitere Tools von TaiOne ↗", "moreAppsAria": "Weitere Tools von TaiOne (öffnet in neuem Tab)"
+    "moreApps": "Weitere Tools von TaiOne ↗", "moreAppsAria": "Weitere Tools von TaiOne (öffnet in neuem Tab)",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "name": "Italiano",
@@ -223,7 +232,8 @@ const baseMessages = {
     "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
     "clear": "Azzera", "checkUpdate": "Cerca e installa aggiornamenti", "checking": "Verifica in corso…",
     "latest": "Hai già la versione più recente.", "updated": "L’aggiornamento sarà applicato alla prossima apertura.", "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
-    "moreApps": "Altri strumenti di TaiOne ↗", "moreAppsAria": "Altri strumenti di TaiOne (si apre in una nuova scheda)"
+    "moreApps": "Altri strumenti di TaiOne ↗", "moreAppsAria": "Altri strumenti di TaiOne (si apre in una nuova scheda)",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "name": "Русский",
@@ -241,7 +251,8 @@ const baseMessages = {
     "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
     "clear": "Сброс", "checkUpdate": "Проверить и установить обновления", "checking": "Проверка…",
     "latest": "У вас последняя версия.", "updated": "Новая версия будет доступна при следующем запуске.", "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
-    "moreApps": "Другие инструменты TaiOne ↗", "moreAppsAria": "Другие инструменты TaiOne (откроется в новой вкладке)"
+    "moreApps": "Другие инструменты TaiOne ↗", "moreAppsAria": "Другие инструменты TaiOne (откроется в новой вкладке)",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "name": "Türkçe",
@@ -259,7 +270,8 @@ const baseMessages = {
     "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
     "clear": "Sıfırla", "checkUpdate": "Güncellemeleri denetle ve yükle", "checking": "Kontrol ediliyor…",
     "latest": "Sürüm güncel.", "updated": "Güncelleme bir sonraki açılışta uygulanacak.", "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
-    "moreApps": "TaiOne'un diğer araçları ↗", "moreAppsAria": "TaiOne'un diğer araçları (yeni sekmede açılır)"
+    "moreApps": "TaiOne'un diğer araçları ↗", "moreAppsAria": "TaiOne'un diğer araçları (yeni sekmede açılır)",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "name": "العربية",
@@ -277,7 +289,8 @@ const baseMessages = {
     "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
     "clear": "مسح", "checkUpdate": "التحقق من التحديثات وتثبيتها", "checking": "جارٍ التحقّق…",
     "latest": "لديك أحدث إصدار.", "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.", "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
-    "moreApps": "استكشف أدوات TaiOne الأخرى ↗", "moreAppsAria": "استكشف أدوات TaiOne الأخرى (تفتح في علامة تبويب جديدة)"
+    "moreApps": "استكشف أدوات TaiOne الأخرى ↗", "moreAppsAria": "استكشف أدوات TaiOne الأخرى (تفتح في علامة تبويب جديدة)",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "name": "हिन्दी",
@@ -295,7 +308,8 @@ const baseMessages = {
     "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
     "clear": "रीसेट", "checkUpdate": "अपडेट देखें और इंस्टॉल करें", "checking": "जाँच जारी है…",
     "latest": "आपके पास नवीनतम संस्करण है।", "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।", "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
-    "moreApps": "TaiOne के अन्य टूल देखें ↗", "moreAppsAria": "TaiOne के अन्य टूल देखें (नए टैब में खुलता है)"
+    "moreApps": "TaiOne के अन्य टूल देखें ↗", "moreAppsAria": "TaiOne के अन्य टूल देखें (नए टैब में खुलता है)",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "name": "বাংলা",
@@ -313,7 +327,8 @@ const baseMessages = {
     "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
     "clear": "মুছুন", "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন", "checking": "যাচাই চলছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।", "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।", "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
-    "moreApps": "TaiOne-এর আরও টুল দেখুন ↗", "moreAppsAria": "TaiOne-এর আরও টুল দেখুন (নতুন ট্যাবে খুলবে)"
+    "moreApps": "TaiOne-এর আরও টুল দেখুন ↗", "moreAppsAria": "TaiOne-এর আরও টুল দেখুন (নতুন ট্যাবে খুলবে)",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -331,7 +346,8 @@ const baseMessages = {
     "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
     "clear": "Hapus", "checkUpdate": "Periksa dan instal pembaruan", "checking": "Memeriksa…",
     "latest": "Versi sudah terbaru.", "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.", "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
-    "moreApps": "Lihat alat TaiOne lainnya ↗", "moreAppsAria": "Lihat alat TaiOne lainnya (buka di tab baru)"
+    "moreApps": "Lihat alat TaiOne lainnya ↗", "moreAppsAria": "Lihat alat TaiOne lainnya (buka di tab baru)",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -349,7 +365,8 @@ const baseMessages = {
     "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
     "clear": "Xóa", "checkUpdate": "Kiểm tra và cài đặt bản cập nhật", "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng phiên bản mới nhất.", "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.", "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
-    "moreApps": "Xem thêm công cụ của TaiOne ↗", "moreAppsAria": "Xem thêm công cụ của TaiOne (mở trong tab mới)"
+    "moreApps": "Xem thêm công cụ của TaiOne ↗", "moreAppsAria": "Xem thêm công cụ của TaiOne (mở trong tab mới)",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "name": "ไทย",
@@ -367,7 +384,8 @@ const baseMessages = {
     "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
     "clear": "ล้าง", "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต", "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว", "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป", "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
-    "moreApps": "ดูเครื่องมืออื่นของ TaiOne ↗", "moreAppsAria": "ดูเครื่องมืออื่นของ TaiOne (เปิดในแท็บใหม่)"
+    "moreApps": "ดูเครื่องมืออื่นของ TaiOne ↗", "moreAppsAria": "ดูเครื่องมืออื่นของ TaiOne (เปิดในแท็บใหม่)",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 
